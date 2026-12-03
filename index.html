@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Comunidades - Noviembre 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0D1E39; --teal:#39BB9B; --amarillo:#FED41E; --morado:#5A2899;
+  --naranja:#F98D21; --papel:#F5F8F9; --blanco:#FFFFFF; --linea:#DCE5E8;
+  --suave:#5B6C80; --dato:#EDF2F4;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--papel);color:var(--navy);font-family:'Asap',sans-serif;}
+.cabecera{background:var(--navy);padding:28px 24px 22px;}
+.cabecera .ante{color:var(--teal);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+.cabecera h1{color:#fff;margin:6px 0 8px;font-size:26px;font-weight:700;}
+.cabecera .bajada{color:#C7D2DD;font-size:13.5px;max-width:900px;line-height:1.5;}
+.tabs{position:sticky;top:0;z-index:10;background:#fff;display:flex;gap:4px;overflow-x:auto;
+  border-bottom:1px solid var(--linea);padding:0 16px;}
+.tab-btn{border:none;background:transparent;padding:14px 16px;font-family:'Asap',sans-serif;
+  font-size:14px;font-weight:600;color:var(--suave);cursor:pointer;border-bottom:3px solid transparent;
+  white-space:nowrap;}
+.tab-btn.activo{color:var(--navy);border-bottom-color:var(--teal);}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px;}
+.panel{display:none;}
+.panel.activo{display:block;}
+.tab-header h2{margin:4px 0 4px;font-size:21px;}
+.tab-header p{margin:0 0 18px;color:var(--suave);font-size:13.8px;}
+
+.embudo{display:flex;flex-wrap:wrap;background:#fff;border:1px solid var(--linea);border-radius:10px;
+  margin-bottom:18px;overflow:hidden;}
+.paso{flex:1 1 180px;padding:14px 16px;border-right:1px solid var(--linea);min-width:150px;}
+.paso:last-child{border-right:none;}
+.paso-label{color:var(--teal);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+.paso-valor{font-size:25px;font-weight:700;margin:4px 0;color:var(--navy);}
+.paso-contexto{font-size:12.4px;color:var(--suave);line-height:1.4;}
+.paso.dinero .paso-valor{color:#1C8A5F;}
+.paso.pct .paso-valor{color:var(--morado);}
+.paso.cero .paso-valor{color:var(--naranja);}
+.paso.naranja .paso-valor{color:var(--naranja);}
+
+.bloque{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:16px 18px;margin-bottom:16px;}
+.bloque-titulo{font-size:15.5px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.chip-num{background:var(--navy);color:#fff;font-size:12px;width:22px;height:22px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.subtitulo-bloque{font-size:13px;font-weight:600;color:var(--suave);margin:14px 0 8px;}
+
+.bloque-serie{}
+.serie-titulo{font-size:13px;color:var(--suave);margin-bottom:10px;}
+.serie{display:flex;align-items:flex-end;gap:3px;height:140px;border-bottom:2px solid var(--navy);
+  padding-bottom:4px;overflow-x:auto;}
+.barra-col{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:18px;position:relative;}
+.barra-wrap{position:relative;width:100%;height:110px;display:flex;align-items:flex-end;justify-content:center;}
+.barra{width:60%;background:var(--teal);border-radius:2px 2px 0 0;min-height:1px;}
+.barra-cifra{position:absolute;top:-16px;font-size:9px;color:var(--suave);}
+.punto-conv{position:absolute;top:-8px;width:9px;height:9px;border-radius:50%;background:var(--morado);
+  left:50%;transform:translateX(-50%);}
+.barra-dia{font-size:9px;color:var(--suave);margin-top:4px;}
+.serie-leyenda{font-size:11.5px;color:var(--suave);margin-top:8px;}
+.punto-leyenda{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--morado);
+  margin-right:4px;}
+
+.tabla-wrap{overflow-x:auto;margin-bottom:8px;}
+table.tabla-datos{border-collapse:collapse;width:100%;font-size:12.5px;min-width:640px;}
+table.tabla-datos th{background:var(--dato);color:var(--navy);font-weight:700;padding:8px 6px;
+  text-align:right;white-space:nowrap;font-size:11px;}
+table.tabla-datos th:first-child{text-align:left;}
+table.tabla-datos td{padding:7px 6px;border-bottom:1px solid var(--linea);text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap;}
+table.tabla-datos td:first-child{text-align:left;white-space:normal;min-width:160px;}
+table.tabla-datos .col-total{font-weight:700;}
+table.tabla-datos .fila-total{background:#EFEFEF;border-top:2px solid var(--navy);font-weight:700;}
+.nombre-enlace{font-size:12.3px;}
+.utm-tag{font-family:'Courier New',monospace;font-size:12.3px;color:var(--morado);word-break:break-all;
+  margin-top:2px;}
+
+.barras{display:flex;flex-direction:column;gap:9px;}
+.barra-rank-fila{display:grid;grid-template-columns:200px 1fr 120px;gap:10px;align-items:center;font-size:12.6px;}
+.barra-rank-label{color:var(--navy);}
+.barra-rank-pista{background:var(--dato);border-radius:4px;height:14px;overflow:hidden;}
+.barra-rank-valor-barra{background:var(--teal);height:100%;border-radius:4px;}
+.barra-rank-valor{text-align:right;font-variant-numeric:tabular-nums;color:var(--suave);}
+
+.nota{border-radius:8px;padding:14px 16px;margin-bottom:14px;font-size:13.3px;line-height:1.55;}
+.nota p{margin:0;}
+.nota-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.nota-analisis{background:#EDF7F4;border-left:4px solid var(--teal);}
+.nota-analisis .nota-label{color:#1C8A5F;}
+.nota-solucion{background:#FFF6E6;border-left:4px solid var(--naranja);}
+.nota-solucion .nota-label{color:var(--naranja);}
+.nota-estrategia{background:#F6F2FC;border-left:4px solid var(--morado);}
+.nota-estrategia .nota-label{color:var(--morado);}
+.nota-estrategia ul{margin:8px 0 0;padding-left:18px;}
+.nota-pie{font-size:12px;color:var(--suave);margin-top:8px;}
+.nota-inline{font-size:11px;color:var(--suave);font-style:italic;margin-top:3px;white-space:normal;max-width:260px;}
+.lista-notas{font-size:12px;color:var(--suave);margin:8px 0 0;padding-left:18px;}
+
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;}
+.pill-ok{background:#DCF3EA;color:#1C8A5F;}
+.pill-proceso{background:#FFF3C6;color:#8A6D00;}
+.pill-problema{background:#FDE6D2;color:#B35A00;}
+.pill-info{background:#EADCF9;color:var(--morado);}
+.delta-pos{color:#1C8A5F;font-weight:600;}
+.delta-neg{color:var(--naranja);font-weight:600;}
+.pendiente{color:var(--suave);font-style:italic;}
+
+@media (max-width:860px){
+  .embudo{flex-direction:column;}
+  .paso{border-right:none;border-bottom:1px solid var(--linea);}
+  .barra-rank-fila{grid-template-columns:110px 1fr 70px;font-size:11px;}
+  .cabecera h1{font-size:21px;}
+  .barra-cifra{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="cabecera">
+  <div class="ante">Entrelingo Group · Comunidades</div>
+  <h1>Dashboard Comunidades - Noviembre 2026</h1>
+  <div class="bajada">Periodo: 1 - 30 de noviembre de 2026 (mes completo). Fuentes: Panel UTM Comunidades (GA4), Daily log del equipo,
+  Informe mensual (hoja COMUNIDADES), Airtable de agendas y WooCommerce.</div>
+</div>
+<div class="tabs"><button class="tab-btn activo" id="tab-traducciones" onclick="mostrarPanel('traducciones')">Traducciones</button><button class="tab-btn" id="tab-skillspro" onclick="mostrarPanel('skillspro')">SkillsPRO</button><button class="tab-btn" id="tab-australiapro" onclick="mostrarPanel('australiapro')">AustraliaPRO</button><button class="tab-btn" id="tab-jobpro" onclick="mostrarPanel('jobpro')">JobPRO</button><button class="tab-btn" id="tab-gestion" onclick="mostrarPanel('gestion')">Gestion operativa</button></div>
+<main><section class="panel activo" id="panel-traducciones">
+        <div class="tab-header"><h2>Traducciones</h2><p>178 sesiones en el mes y $404,94 en ventas verificadas con origen Comunidades.</p></div>
+        <div class="embudo"><div class="paso">
+            <div class="paso-label">Sesiones (GA4)</div>
+            <div class="paso-valor">178</div>
+            <div class="paso-contexto">6 enlaces de comunidades, mes completo</div>
+        </div><div class="paso">
+            <div class="paso-label">Conversiones GA4</div>
+            <div class="paso-valor">4</div>
+            <div class="paso-contexto">dias 4, 6, 9 y 23</div>
+        </div><div class="paso dinero">
+            <div class="paso-label">Ventas verificadas</div>
+            <div class="paso-valor">6</div>
+            <div class="paso-contexto">WooCommerce, origen Comunidades</div>
+        </div><div class="paso dinero">
+            <div class="paso-label">Ingreso verificado</div>
+            <div class="paso-valor">$404,94</div>
+            <div class="paso-contexto">6 pedidos con origen Comunidades en WooCommerce</div>
+        </div></div>
+        <div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">1</span>Trafico diario - total de la linea (6 enlaces)</div>
+        <div class="bloque-serie">
+        <div class="serie-titulo">Sesiones por dia - Traducciones</div>
+        <div class="serie"><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">1</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:8%"></div></div><div class="barra-dia">2</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">7</div><div class="barra" style="height:27%"></div></div><div class="barra-dia">3</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">5</div><div class="barra" style="height:19%"></div><div class="punto-conv"></div></div><div class="barra-dia">4</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">12</div><div class="barra" style="height:46%"></div></div><div class="barra-dia">5</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">6</div><div class="barra" style="height:23%"></div><div class="punto-conv"></div></div><div class="barra-dia">6</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">4</div><div class="barra" style="height:15%"></div></div><div class="barra-dia">7</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">7</div><div class="barra" style="height:27%"></div></div><div class="barra-dia">8</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">4</div><div class="barra" style="height:15%"></div><div class="punto-conv"></div></div><div class="barra-dia">9</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">4</div><div class="barra" style="height:15%"></div></div><div class="barra-dia">10</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">9</div><div class="barra" style="height:35%"></div></div><div class="barra-dia">11</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">13</div><div class="barra" style="height:50%"></div></div><div class="barra-dia">12</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">26</div><div class="barra" style="height:100%"></div></div><div class="barra-dia">13</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">6</div><div class="barra" style="height:23%"></div></div><div class="barra-dia">14</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">3</div><div class="barra" style="height:12%"></div></div><div class="barra-dia">15</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">3</div><div class="barra" style="height:12%"></div></div><div class="barra-dia">16</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">6</div><div class="barra" style="height:23%"></div></div><div class="barra-dia">17</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:8%"></div></div><div class="barra-dia">18</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">4</div><div class="barra" style="height:15%"></div></div><div class="barra-dia">19</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">10</div><div class="barra" style="height:38%"></div></div><div class="barra-dia">20</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">6</div><div class="barra" style="height:23%"></div></div><div class="barra-dia">21</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">3</div><div class="barra" style="height:12%"></div></div><div class="barra-dia">22</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">12</div><div class="barra" style="height:46%"></div><div class="punto-conv"></div></div><div class="barra-dia">23</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">4</div><div class="barra" style="height:15%"></div></div><div class="barra-dia">24</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">5</div><div class="barra" style="height:19%"></div></div><div class="barra-dia">25</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:4%"></div></div><div class="barra-dia">26</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">11</div><div class="barra" style="height:42%"></div></div><div class="barra-dia">27</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:8%"></div></div><div class="barra-dia">28</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">29</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:4%"></div></div><div class="barra-dia">30</div></div></div>
+        <div class="serie-leyenda"><span class="punto-leyenda"></span> dia con conversion registrada en GA4</div>
+    </div>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">2</span>Trafico por enlace, dia a dia (ordenado de mayor a menor)</div>
+        <div class="tabla-wrap">
+    <table class="tabla-datos tabla-utm-dias">
+        <thead><tr><th>Enlace</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th><th>21</th><th>22</th><th>23</th><th>24</th><th>25</th><th>26</th><th>27</th><th>28</th><th>29</th><th>30</th><th>Total</th></tr></thead>
+        <tbody><tr><td class="nombre-enlace">Cotizador - WhatsApp<div class="utm-tag">comunidades/cotizador/whatssapp</div></td><td>-</td><td>1</td><td>7</td><td>4</td><td>3</td><td>1</td><td>1</td><td>7</td><td>3</td><td>2</td><td>1</td><td>7</td><td>24</td><td>6</td><td>2</td><td>3</td><td>6</td><td>2</td><td>1</td><td>4</td><td>2</td><td>1</td><td>1</td><td>-</td><td>2</td><td>-</td><td>4</td><td>-</td><td>-</td><td>1</td><td class="col-total">96</td></tr><tr><td class="nombre-enlace">Licencia de conducir - WhatsApp<div class="utm-tag">whatsapp/comunidad/traduccion_licencia_1h</div></td><td>-</td><td>1</td><td>-</td><td>-</td><td>7</td><td>3</td><td>3</td><td>-</td><td>-</td><td>2</td><td>7</td><td>6</td><td>2</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>3</td><td>2</td><td>1</td><td>8</td><td>1</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">46</td></tr><tr><td class="nombre-enlace">Cotizador - Facebook<div class="utm-tag">comunidades/cotizador/facebook</div></td><td>-</td><td>-</td><td>-</td><td>1</td><td>2</td><td>2</td><td>-</td><td>-</td><td>1</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>2</td><td>2</td><td>2</td><td>-</td><td>1</td><td>-</td><td>1</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td class="col-total">17</td></tr><tr><td class="nombre-enlace">Black Week - WhatsApp<div class="utm-tag">whatsapp/community/blackweek/comunidades</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>1</td><td>1</td><td>3</td><td>1</td><td>1</td><td>7</td><td>1</td><td>-</td><td>-</td><td class="col-total">15</td></tr><tr><td class="nombre-enlace">Cotizador - LinkedIn<div class="utm-tag">linkedin/cotizador/entrelingo</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">2</td></tr><tr><td class="nombre-enlace">Licencia de conducir - Facebook<div class="utm-tag">facebook/grupo/traduccion_licencia_1h</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">2</td></tr>
+        <tr class="fila-total"><td>Total linea</td><td>-</td><td>2</td><td>7</td><td>5</td><td>12</td><td>6</td><td>4</td><td>7</td><td>4</td><td>4</td><td>9</td><td>13</td><td>26</td><td>6</td><td>3</td><td>3</td><td>6</td><td>2</td><td>4</td><td>10</td><td>6</td><td>3</td><td>12</td><td>4</td><td>5</td><td>1</td><td>11</td><td>2</td><td>-</td><td>1</td><td class="col-total">178</td></tr>
+        </tbody>
+    </table>
+    </div>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">3</span>Comparativo octubre vs noviembre</div>
+        <div class="tabla-wrap"><table class="tabla-datos">
+    <thead><tr><th>Metrica</th><th>Octubre</th><th>Noviembre</th></tr></thead>
+    <tbody><tr><td>Cotizador - WhatsApp</td><td class="col-total">95</td><td class="col-total">96</td></tr><tr><td>Cotizador - Facebook</td><td class="col-total">48</td><td class="col-total">17</td></tr><tr><td>Licencia de conducir - WhatsApp</td><td class="col-total">8</td><td class="col-total">46</td></tr><tr><td>Licencia de conducir - Facebook</td><td class="col-total">6</td><td class="col-total">2</td></tr><tr><td>Black Week - WhatsApp<div class="nota-inline">La campana Black Week todavia no existia en octubre.</div></td><td class="col-total">0</td><td class="col-total">15</td></tr><tr><td>Cotizador - LinkedIn<div class="nota-inline">En octubre el enlace oficial no tuvo sesiones; solo hubo 3 via un enlace roto ("&amp;") fuera de la pestana, excluidas con el mismo criterio que noviembre.</div></td><td class="col-total">0</td><td class="col-total">2</td></tr><tr class="fila-total"><td>Total sesiones (6 enlaces)</td><td class="col-total">157</td><td class="col-total">178</td></tr><tr><td>Ventas verificadas (pedidos)</td><td class="col-total">6</td><td class="col-total">6</td></tr><tr class="fila-total"><td>Ingreso verificado (WooCommerce)<div class="nota-inline">Mismo criterio en ambos meses: incluye los pedidos que GA4 atribuye al lote aunque WooCommerce registre otro origen.</div></td><td class="col-total">$306,84</td><td class="col-total">$404,94</td></tr></tbody></table></div><p class="nota-pie">En el panel de octubre, la columna Total de la matriz por UTM no muestra el digito de las unidades cuando el total del mes tiene 2 cifras (defecto del propio panel, no de este analisis). Los dos enlaces marcados con * solo tienen confirmada la decena; se reporta el rango en vez de una cifra exacta inventada.</p>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">4</span>Ventas verificadas (WooCommerce, origen Comunidades)</div>
+        <div class="tabla-wrap"><table class="tabla-datos">
+    <thead><tr><th>Pedido</th><th>Fecha</th><th>Producto</th><th>Origen en WooCommerce</th><th>Monto</th></tr></thead>
+    <tbody><tr><td>#Wc0004880</td><td>4 nov</td><td>NAATI Otros Express (1 pag.)</td><td><div class="utm-tag">comunidades / cotizador / facebook</div></td><td class="col-total">$64,89</td></tr><tr><td>#Wc0004942</td><td>6 nov</td><td>NAATI Estandar Express (1 pag.)</td><td><div class="utm-tag">comunidades / cotizador / facebook</div></td><td class="col-total">$59,39</td></tr><tr><td>#Wc0004999</td><td>9 nov</td><td>NAATI Estandar Express (1 pag.)</td><td><div class="utm-tag">comunidades / cotizador / facebook</div></td><td class="col-total">$59,39</td></tr><tr><td>#Wc0005294</td><td>23 nov</td><td>Certificada Express (3 pag.)</td><td><div class="utm-tag">comunidades / cotizador / whatssapp</div></td><td class="col-total">$79,18</td></tr><tr><td>#Wc0005166</td><td>17 nov</td><td>NAATI Estandar Regular (2 pag.)</td><td><div class="utm-tag">directo (direct)</div><div class="nota-inline">GA4 atribuye este pedido a comunidades / cotizador / whatssapp; WooCommerce lo registra como directo.</div></td><td class="col-total">$82,70</td></tr><tr><td>#Wc0005286</td><td>22 nov</td><td>NAATI Licencia de conducir Ultra Express (1 pag.)</td><td><div class="utm-tag">adwords / ppc (campana 24530060128)</div><div class="nota-inline">GA4 atribuye este pedido a whatsapp / comunidad / traduccion_licencia_1h; WooCommerce lo registra como adwords/ppc.</div></td><td class="col-total">$59,39</td></tr>
+    <tr class="fila-total"><td colspan="4">Total verificado</td><td class="col-total">$404,94</td></tr>
+    </tbody></table></div><p class="nota-pie">Hallazgo adicional: el 29 nov hubo otra venta (#Wc0005445, $65,99) con origen "comunidades / social / majo_aus03" en WooCommerce. UTM fuera de la pestana oficial de UTMs de comunidades; venta real que hoy no suma a ningun reporte oficial. No se suma al total de arriba porque esa UTM no esta dada de alta en la pestana oficial.</p>
+    </div><div class="nota nota-analisis"><div class="nota-label">Analisis</div><p>Traducciones sumo 178 sesiones en el mes repartidas en 6 enlaces: el cotizador por WhatsApp lidera con 96, seguido por el cotizador de Facebook (17) y la licencia de conducir por WhatsApp (46). El ingreso verificado en WooCommerce con origen Comunidades fue de $404,94 en 6 pedidos; de esos, 2 (17 y 22 nov) los atribuye GA4 a una UTM de comunidades pero WooCommerce los registra con otro origen (directo y adwords/ppc).</p></div><div class="nota nota-estrategia"><div class="nota-label">Estrategia</div><p>Para el proximo mes seguimos compartiendo copys en tematica navidena: cierra el ano dejando todos tus documentos traducidos y empieza el 2027 con todo. Muchas personas se enfocan en comprar regalos o viajar y dejan sus tramites para despues; ese es el gancho a explotar en diciembre.</p></div><div class="nota nota-solucion"><div class="nota-label">Solucion</div><p>Dar de alta en el UTM Builder el enlace 'comunidades / social / majo_aus03' (genero una venta de $65,99 el 29 nov que hoy no aparece en ningun reporte oficial) para que deje de perderse en las cifras de trafico.</p></div>
+    </section><section class="panel" id="panel-skillspro">
+        <div class="tab-header"><h2>SkillsPRO</h2><p>80 sesiones, 20 agendas y 1 venta cerrada en el mes.</p></div>
+        <div class="embudo"><div class="paso">
+            <div class="paso-label">Sesiones (GA4)</div>
+            <div class="paso-valor">80</div>
+            <div class="paso-contexto">6 enlaces de sesion estrategica (ES + EN)</div>
+        </div><div class="paso pct">
+            <div class="paso-label">Agendas (Airtable)</div>
+            <div class="paso-valor">20</div>
+            <div class="paso-contexto">1 Facebook, 12 LinkedIn, 7 WhatsApp</div>
+        </div><div class="paso dinero">
+            <div class="paso-label">Ventas</div>
+            <div class="paso-valor">1</div>
+            <div class="paso-contexto">consultoria migratoria, monto por confirmar</div>
+        </div><div class="paso cero">
+            <div class="paso-label">Meta diciembre</div>
+            <div class="paso-valor">25</div>
+            <div class="paso-contexto">agendas, con foco en conversion</div>
+        </div></div>
+        <div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">1</span>Trafico diario - total de la linea (6 enlaces)</div>
+        <div class="bloque-serie">
+        <div class="serie-titulo">Sesiones por dia - SkillsPRO</div>
+        <div class="serie"><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:20%"></div></div><div class="barra-dia">1</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">5</div><div class="barra" style="height:50%"></div></div><div class="barra-dia">2</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:10%"></div></div><div class="barra-dia">3</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:20%"></div></div><div class="barra-dia">4</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">10</div><div class="barra" style="height:100%"></div></div><div class="barra-dia">5</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">4</div><div class="barra" style="height:40%"></div></div><div class="barra-dia">6</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">5</div><div class="barra" style="height:50%"></div></div><div class="barra-dia">7</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">4</div><div class="barra" style="height:40%"></div></div><div class="barra-dia">8</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:10%"></div></div><div class="barra-dia">9</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:20%"></div></div><div class="barra-dia">10</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">4</div><div class="barra" style="height:40%"></div></div><div class="barra-dia">11</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">7</div><div class="barra" style="height:70%"></div></div><div class="barra-dia">12</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:10%"></div></div><div class="barra-dia">13</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:10%"></div></div><div class="barra-dia">14</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">15</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:10%"></div></div><div class="barra-dia">16</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">17</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:20%"></div></div><div class="barra-dia">18</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">19</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:10%"></div></div><div class="barra-dia">20</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">21</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">22</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:20%"></div></div><div class="barra-dia">23</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">6</div><div class="barra" style="height:60%"></div><div class="punto-conv"></div></div><div class="barra-dia">24</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">3</div><div class="barra" style="height:30%"></div></div><div class="barra-dia">25</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:20%"></div></div><div class="barra-dia">26</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">5</div><div class="barra" style="height:50%"></div></div><div class="barra-dia">27</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">5</div><div class="barra" style="height:50%"></div><div class="punto-conv"></div></div><div class="barra-dia">28</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:20%"></div></div><div class="barra-dia">29</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:20%"></div><div class="punto-conv"></div></div><div class="barra-dia">30</div></div></div>
+        <div class="serie-leyenda"><span class="punto-leyenda"></span> dia con conversion registrada en GA4</div>
+    </div>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">2</span>Trafico por enlace, dia a dia (ordenado de mayor a menor)</div>
+        <div class="tabla-wrap">
+    <table class="tabla-datos tabla-utm-dias">
+        <thead><tr><th>Enlace</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th><th>21</th><th>22</th><th>23</th><th>24</th><th>25</th><th>26</th><th>27</th><th>28</th><th>29</th><th>30</th><th>Total</th></tr></thead>
+        <tbody><tr><td class="nombre-enlace">Sesion estrategica - WhatsApp (ES)<div class="utm-tag">whatsapp/community/community_es</div></td><td>1</td><td>2</td><td>1</td><td>2</td><td>3</td><td>-</td><td>5</td><td>2</td><td>1</td><td>2</td><td>4</td><td>6</td><td>1</td><td>1</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>-</td><td>2</td><td>6</td><td>3</td><td>-</td><td>1</td><td>5</td><td>2</td><td>2</td><td class="col-total">53</td></tr><tr><td class="nombre-enlace">Sesion estrategica - Facebook (ES)<div class="utm-tag">facebook/community/community_es</div></td><td>1</td><td>3</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>1</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>2</td><td>4</td><td>-</td><td>-</td><td>-</td><td class="col-total">16</td></tr><tr><td class="nombre-enlace">Sesion estrategica - LinkedIn (ES)<div class="utm-tag">linkedin/community/community_es</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>7</td><td>3</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">11</td></tr><tr><td class="nombre-enlace">Strategic session - LinkedIn (EN)<div class="utm-tag">linkedin/community/community_en</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">0</td></tr><tr><td class="nombre-enlace">Strategic session - Facebook (EN)<div class="utm-tag">facebook/community/community_en</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">0</td></tr><tr><td class="nombre-enlace">Strategic session - WhatsApp (EN)<div class="utm-tag">whatsapp/community/community_en</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">0</td></tr>
+        <tr class="fila-total"><td>Total linea</td><td>2</td><td>5</td><td>1</td><td>2</td><td>10</td><td>4</td><td>5</td><td>4</td><td>1</td><td>2</td><td>4</td><td>7</td><td>1</td><td>1</td><td>-</td><td>1</td><td>-</td><td>2</td><td>-</td><td>1</td><td>-</td><td>-</td><td>2</td><td>6</td><td>3</td><td>2</td><td>5</td><td>5</td><td>2</td><td>2</td><td class="col-total">80</td></tr>
+        </tbody>
+    </table>
+    </div>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">3</span>Comparativo octubre vs noviembre</div>
+        <div class="tabla-wrap"><table class="tabla-datos">
+    <thead><tr><th>Metrica</th><th>Octubre</th><th>Noviembre</th></tr></thead>
+    <tbody><tr><td>Sesion estrategica - WhatsApp (ES)</td><td class="col-total">74</td><td class="col-total">53</td></tr><tr><td>Sesion estrategica - LinkedIn (ES)</td><td class="col-total">27</td><td class="col-total">11</td></tr><tr><td>Sesion estrategica - Facebook (ES)<div class="nota-inline">El panel de octubre solo confirma la decena (3); la unidad no es legible.</div></td><td class="col-total">30&ndash;39*</td><td class="col-total">16</td></tr><tr><td>Strategic session - LinkedIn (EN)</td><td class="col-total">2</td><td class="col-total">0</td></tr><tr><td>Strategic session - Facebook (EN)</td><td class="col-total">0</td><td class="col-total">0</td></tr><tr><td>Strategic session - WhatsApp (EN)</td><td class="col-total">0</td><td class="col-total">0</td></tr><tr class="fila-total"><td>Total sesiones (6 enlaces)</td><td class="col-total">133&ndash;142*</td><td class="col-total">80</td></tr><tr class="fila-total"><td>Agendas (Airtable)<div class="nota-inline">Octubre: 0 Facebook, 0 LinkedIn, 5 WhatsApp.</div></td><td class="col-total">5</td><td class="col-total">20</td></tr><tr class="fila-total"><td>Venta (consultoria migratoria)</td><td class="col-total">sin dato</td><td class="col-total">1</td></tr></tbody></table></div><p class="nota-pie">En el panel de octubre, la columna Total de la matriz por UTM no muestra el digito de las unidades cuando el total del mes tiene 2 cifras (defecto del propio panel, no de este analisis). Los dos enlaces marcados con * solo tienen confirmada la decena; se reporta el rango en vez de una cifra exacta inventada.</p>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">4</span>Agendas y venta del mes</div>
+        <div class="barras"><div class="barra-rank-fila">
+            <div class="barra-rank-label">Facebook</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:8%"></div></div>
+            <div class="barra-rank-valor">1</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">LinkedIn</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:100%"></div></div>
+            <div class="barra-rank-valor">12</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">WhatsApp</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:58%"></div></div>
+            <div class="barra-rank-valor">7</div>
+        </div></div><p class="nota-pie">Venta del mes: Consultoria migratoria (venta cruzada) - Cerro el mes con 1 venta (consultoria migratoria) via el enlace de pago directo. El monto todavia no esta confirmado en WooCommerce. Enlace de pago directo: <span class="utm-tag">https://skillspro.entrelingo.com/pago-unico/?t=8516b4a1bed18ee3</span></p><ul class="lista-notas"><li>Sesion estrategica - WhatsApp (ES): 23 reservas en el mes; el panel UTM solo desglosa por dia 3 de ellas (6 el 24, 3 el 28, 2 el 30). Las otras 20 no traen dia exacto.</li><li>Sesion estrategica - LinkedIn (ES): 14 reservas atribuidas por GA4 a esta UTM (sobre 11 sesiones); el panel no da el desglose por dia.</li></ul>
+    </div><div class="nota nota-analisis"><div class="nota-label">Analisis</div><p>SkillsPRO sumo 80 sesiones, casi todas en espanol: WhatsApp (53) y LinkedIn (11) generaron 37 reservas entre las dos (23 + 14), mientras que las 3 variantes en ingles (Facebook, LinkedIn y WhatsApp) no registraron ni una sola sesion en el mes. Airtable registra 20 agendas (1 Facebook, 12 LinkedIn, 7 WhatsApp) y 1 venta cerrada de consultoria migratoria, con el monto todavia pendiente de confirmar en WooCommerce.</p></div><div class="nota nota-estrategia"><div class="nota-label">Estrategia</div><p>Se aumentaron las agendas y el mes cerro con una venta de consultoria migratoria. Meta de diciembre: 25 agendas y generar conversion. Los copys deben enfocarse en quien realmente quiere hacer su skills assessment, tocando el dolor de tener la guia y el conocimiento correcto segun cada profesion (no todos los perfiles son iguales). Compartir ese contenido en los grupos propios para generar confianza y promocionar el enlace a la sesion una vez por semana a los miembros nuevos.</p></div><div class="nota nota-solucion"><div class="nota-label">Solucion</div><p>Hacer seguimiento cercano a las agendas que quedaron abiertas sin conversion y fijar la meta de diciembre en 25 agendas, priorizando los copys de skills assessment con el gancho de perfiles distintos.</p></div>
+    </section><section class="panel" id="panel-australiapro">
+        <div class="tab-header"><h2>AustraliaPRO</h2><p>115 sesiones y 6 agendas de Rayos X en el mes, sin venta confirmada aun.</p></div>
+        <div class="embudo"><div class="paso">
+            <div class="paso-label">Sesiones (GA4)</div>
+            <div class="paso-valor">115</div>
+            <div class="paso-contexto">6 enlaces de Rayos X Migratorio (ES + EN)</div>
+        </div><div class="paso pct">
+            <div class="paso-label">Agendas (CRM)</div>
+            <div class="paso-valor">6</div>
+            <div class="paso-contexto">4 asisten, 2 no asisten</div>
+        </div><div class="paso cero">
+            <div class="paso-label">Venta</div>
+            <div class="paso-valor">0</div>
+            <div class="paso-contexto">Pendiente: las 6 agendas de Rayos X aun no tienen venta confirmada en WooCommerce.</div>
+        </div><div class="paso">
+            <div class="paso-label">Meta diciembre</div>
+            <div class="paso-valor">20</div>
+            <div class="paso-contexto">agendas, con foco en conversion</div>
+        </div></div>
+        <div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">1</span>Trafico diario - total de la linea (6 enlaces)</div>
+        <div class="bloque-serie">
+        <div class="serie-titulo">Sesiones por dia - AustraliaPRO</div>
+        <div class="serie"><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">6</div><div class="barra" style="height:43%"></div></div><div class="barra-dia">1</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:14%"></div></div><div class="barra-dia">2</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">6</div><div class="barra" style="height:43%"></div></div><div class="barra-dia">3</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">5</div><div class="barra" style="height:36%"></div></div><div class="barra-dia">4</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">4</div><div class="barra" style="height:29%"></div></div><div class="barra-dia">5</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:7%"></div></div><div class="barra-dia">6</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">6</div><div class="barra" style="height:43%"></div></div><div class="barra-dia">7</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:7%"></div></div><div class="barra-dia">8</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:14%"></div></div><div class="barra-dia">9</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">8</div><div class="barra" style="height:57%"></div></div><div class="barra-dia">10</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">14</div><div class="barra" style="height:100%"></div></div><div class="barra-dia">11</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">5</div><div class="barra" style="height:36%"></div></div><div class="barra-dia">12</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">5</div><div class="barra" style="height:36%"></div></div><div class="barra-dia">13</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:14%"></div></div><div class="barra-dia">14</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:7%"></div></div><div class="barra-dia">15</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:7%"></div></div><div class="barra-dia">16</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">4</div><div class="barra" style="height:29%"></div></div><div class="barra-dia">17</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:7%"></div></div><div class="barra-dia">18</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">3</div><div class="barra" style="height:21%"></div></div><div class="barra-dia">19</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">5</div><div class="barra" style="height:36%"></div></div><div class="barra-dia">20</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">9</div><div class="barra" style="height:64%"></div></div><div class="barra-dia">21</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">2</div><div class="barra" style="height:14%"></div></div><div class="barra-dia">22</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">1</div><div class="barra" style="height:7%"></div></div><div class="barra-dia">23</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">8</div><div class="barra" style="height:57%"></div></div><div class="barra-dia">24</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">4</div><div class="barra" style="height:29%"></div></div><div class="barra-dia">25</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">4</div><div class="barra" style="height:29%"></div></div><div class="barra-dia">26</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra-cifra">5</div><div class="barra" style="height:36%"></div></div><div class="barra-dia">27</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">28</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">29</div></div><div class="barra-col"><div class="barra-wrap"><div class="barra" style="height:0%"></div></div><div class="barra-dia">30</div></div></div>
+        <div class="serie-leyenda"><span class="punto-leyenda"></span> dia con conversion registrada en GA4</div>
+    </div>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">2</span>Trafico por enlace, dia a dia (ordenado de mayor a menor)</div>
+        <div class="tabla-wrap">
+    <table class="tabla-datos tabla-utm-dias">
+        <thead><tr><th>Enlace</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th><th>21</th><th>22</th><th>23</th><th>24</th><th>25</th><th>26</th><th>27</th><th>28</th><th>29</th><th>30</th><th>Total</th></tr></thead>
+        <tbody><tr><td class="nombre-enlace">Rayos X - WhatsApp (ES)<div class="utm-tag">whatsapp/community/rayos_x_migratorio/espanol</div></td><td>-</td><td>1</td><td>-</td><td>4</td><td>2</td><td>-</td><td>3</td><td>1</td><td>-</td><td>5</td><td>12</td><td>1</td><td>3</td><td>2</td><td>1</td><td>1</td><td>1</td><td>-</td><td>3</td><td>3</td><td>8</td><td>2</td><td>-</td><td>6</td><td>3</td><td>2</td><td>2</td><td>-</td><td>-</td><td>-</td><td class="col-total">66</td></tr><tr><td class="nombre-enlace">Rayos X - Facebook (ES)<div class="utm-tag">facebook/community/rayos_x_migratorio/espanol</div></td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>1</td><td>2</td><td>-</td><td>2</td><td>3</td><td>2</td><td>-</td><td>2</td><td>-</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td>1</td><td>-</td><td>1</td><td>2</td><td>1</td><td>2</td><td>3</td><td>-</td><td>-</td><td>-</td><td class="col-total">24</td></tr><tr><td class="nombre-enlace">Rayos X - LinkedIn (ES)<div class="utm-tag">linkedin/community/rayos_x_migratorio/espanol</div></td><td>6</td><td>1</td><td>4</td><td>-</td><td>2</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>3</td><td>-</td><td>-</td><td>-</td><td>-</td><td>3</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">20</td></tr><tr><td class="nombre-enlace">Rayos X - WhatsApp (EN)<div class="utm-tag">whatsapp/community/rayos_x_migratorio/ingles</div></td><td>-</td><td>-</td><td>2</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">4</td></tr><tr><td class="nombre-enlace">Rayos X - Facebook (EN)<div class="utm-tag">facebook/community/rayos_x_migratorio/ingles</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>1</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">1</td></tr><tr><td class="nombre-enlace">Rayos X - LinkedIn (EN)<div class="utm-tag">linkedin/community/rayos_x_migratorio/ingles</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-total">0</td></tr>
+        <tr class="fila-total"><td>Total linea</td><td>6</td><td>2</td><td>6</td><td>5</td><td>4</td><td>1</td><td>6</td><td>1</td><td>2</td><td>8</td><td>14</td><td>5</td><td>5</td><td>2</td><td>1</td><td>1</td><td>4</td><td>1</td><td>3</td><td>5</td><td>9</td><td>2</td><td>1</td><td>8</td><td>4</td><td>4</td><td>5</td><td>-</td><td>-</td><td>-</td><td class="col-total">115</td></tr>
+        </tbody>
+    </table>
+    </div>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">3</span>Comparativo octubre vs noviembre</div>
+        <div class="tabla-wrap"><table class="tabla-datos">
+    <thead><tr><th>Metrica</th><th>Octubre</th><th>Noviembre</th></tr></thead>
+    <tbody><tr><td>Rayos X - WhatsApp (ES)</td><td class="col-total">39</td><td class="col-total">66</td></tr><tr><td>Rayos X - LinkedIn (ES)</td><td class="col-total">23</td><td class="col-total">20</td></tr><tr><td>Rayos X - Facebook (ES)<div class="nota-inline">El panel de octubre solo confirma la decena (1); la unidad no es legible.</div></td><td class="col-total">10&ndash;19*</td><td class="col-total">24</td></tr><tr><td>Rayos X - Facebook (EN)</td><td class="col-total">2</td><td class="col-total">1</td></tr><tr><td>Rayos X - WhatsApp (EN)</td><td class="col-total">5</td><td class="col-total">4</td></tr><tr><td>Rayos X - LinkedIn (EN)</td><td class="col-total">1</td><td class="col-total">0</td></tr><tr class="fila-total"><td>Total sesiones (6 enlaces)</td><td class="col-total">80&ndash;89*</td><td class="col-total">115</td></tr><tr class="fila-total"><td>Agendas (CRM Rayos X)</td><td class="col-total">7</td><td class="col-total">6</td></tr><tr class="fila-total"><td>Ventas (CRM, Etapa = Vendido)<div class="nota-inline">Octubre cerro con 1 venta confirmada (Juan, 18 oct); noviembre no tuvo ninguna pese a un volumen de agendas similar.</div></td><td class="col-total">1</td><td class="col-total">0</td></tr></tbody></table></div><p class="nota-pie">En el panel de octubre, la columna Total de la matriz por UTM no muestra el digito de las unidades cuando el total del mes tiene 2 cifras (defecto del propio panel, no de este analisis). Los dos enlaces marcados con * solo tienen confirmada la decena; se reporta el rango en vez de una cifra exacta inventada.</p>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">4</span>Agendas de Rayos X Migratorio (CRM)</div>
+        <div class="tabla-wrap"><table class="tabla-datos">
+    <thead><tr><th>Fecha</th><th>Nombre</th><th>Canal</th><th>Estado</th><th>Nota</th></tr></thead>
+    <tbody><tr><td>10 nov</td><td>Martin</td><td>WhatsApp</td><td><span class="pill pill-ok">Asiste</span></td><td>No conoce la empresa; se le da informacion, queda en seguimiento.</td></tr><tr><td>13 nov</td><td>Humberto Sanchez Mendez</td><td>LinkedIn</td><td><span class="pill pill-problema">No asiste</span></td><td>-</td></tr><tr><td>15 nov</td><td>Franco Chaud Scrimini</td><td>WhatsApp</td><td><span class="pill pill-ok">Asiste</span></td><td>Pregunta sobre work and holiday visa.</td></tr><tr><td>18 nov</td><td>Isabel Mejia</td><td>WhatsApp</td><td><span class="pill pill-ok">Asiste</span></td><td>Referida a SkillsPRO; busca ayuda con homologacion.</td></tr><tr><td>25 nov</td><td>Manuel Andres</td><td>WhatsApp</td><td><span class="pill pill-problema">No asiste</span></td><td>-</td></tr><tr><td>25 nov</td><td>Damaris Leon</td><td>WhatsApp</td><td><span class="pill pill-ok">Asiste</span></td><td>Interes en partner visa; se sugiere consultoria migratoria.</td></tr></tbody></table></div>
+    </div><div class="nota nota-analisis"><div class="nota-label">Analisis</div><p>AustraliaPRO sumo 115 sesiones: WhatsApp en espanol lidera con 66, seguido de Facebook (24) y LinkedIn (20); las 2 variantes en ingles apenas suman 5 sesiones y el LinkedIn en ingles no registro trafico. El CRM tiene 6 agendas en el mes (4 asisten), todas sin venta confirmada todavia.</p></div><div class="nota nota-estrategia"><div class="nota-label">Estrategia</div><p>Meta de diciembre: 20 agendas que conviertan. Seguir con copys sobre los distintos temas de visa y abordar a quienes realmente quieren una consultoria. Usar como gancho que la edad no impide obtener la residencia (caso Nathan: leads de 35-38 anos que se sienten tarde; mostrar la historia de Cata, que obtuvo su residencia hace poco pasando esa edad e hizo su homologacion). Compartir los listados en el grupo propio para los miembros nuevos y promocionar el enlace a Rayos X una vez por semana.</p></div><div class="nota nota-solucion"><div class="nota-label">Solucion</div><p>Hacer seguimiento directo a las 6 agendas de noviembre (en especial Isabel Mejia, referida a SkillsPRO, y Damaris Leon, con interes en partner visa) para cerrar al menos una consultoria antes de fin de diciembre.</p></div>
+    </section><section class="panel" id="panel-jobpro">
+        <div class="tab-header"><h2>JobPRO</h2><p>JobPRO sigue en pausa. Se mantiene el envio del Linktree a personas buscando trabajo.</p></div>
+        <div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">1</span>Estado del mes</div>
+        
+        <p>JobPRO sigue en pausa. Mientras tanto se continua enviando el enlace de Linktree de JobPRO a las personas que buscan trabajo, ya que ahi encuentran el Instagram, WhatsApp y Facebook de JobPRO.</p>
+        <p>Enlace Linktree compartido: <span class="utm-tag">https://linktr.ee/profesionalesAU</span> (ahi se encuentran el
+        Instagram, WhatsApp y Facebook de JobPRO).</p>
+        
+    </div>
+    </section><section class="panel" id="panel-gestion">
+        <div class="tab-header"><h2>Gestion operativa</h2><p>1.457 acciones del equipo, 164 comentarios y 6.117 miembros en los grupos propios.</p></div>
+        <div class="embudo"><div class="paso">
+            <div class="paso-label">Acciones del mes</div>
+            <div class="paso-valor">1.457</div>
+            <div class="paso-contexto">Daily log, todas las lineas</div>
+        </div><div class="paso">
+            <div class="paso-label">Comentarios</div>
+            <div class="paso-valor">164</div>
+            <div class="paso-contexto">donde las personas preguntan por el servicio</div>
+        </div><div class="paso pct">
+            <div class="paso-label">Miembros Facebook</div>
+            <div class="paso-valor">2.760</div>
+            <div class="paso-contexto">4 grupos propios</div>
+        </div><div class="paso pct">
+            <div class="paso-label">Miembros WhatsApp</div>
+            <div class="paso-valor">3.357</div>
+            <div class="paso-contexto">14 grupos propios</div>
+        </div></div>
+        <div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">1</span>Gestion del Daily log por linea de servicio</div>
+        <div class="barras"><div class="barra-rank-fila">
+            <div class="barra-rank-label">SkillsPRO</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:100%"></div></div>
+            <div class="barra-rank-valor">648 · 550 pub · 15 com · 83 DM</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">AustraliaPRO</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:78%"></div></div>
+            <div class="barra-rank-valor">506 · 369 pub · 106 com · 31 DM</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Entrelingo</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:41%"></div></div>
+            <div class="barra-rank-valor">267 · 219 pub · 34 com · 14 DM</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">JobPRO</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:5%"></div></div>
+            <div class="barra-rank-valor">32 · 24 pub · 8 com · 0 DM</div>
+        </div></div><p class="nota-pie">Por canal: WhatsApp 1.192 · Facebook 209 · LinkedIn 56. 4 acciones quedaron sin linea de servicio asignada en el registro (dato incompleto).</p>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">2</span>Comentarios: dias que mas destacan y grupos donde mas preguntan</div>
+        <p class="subtitulo-bloque">Top 5 dias con mas comentarios (164 en el mes)</p><div class="barras"><div class="barra-rank-fila">
+            <div class="barra-rank-label">12 nov</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:100%"></div></div>
+            <div class="barra-rank-valor">23</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">10 nov</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:91%"></div></div>
+            <div class="barra-rank-valor">21</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">4 nov</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:83%"></div></div>
+            <div class="barra-rank-valor">19</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">3 nov</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:65%"></div></div>
+            <div class="barra-rank-valor">15</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">18 nov</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:57%"></div></div>
+            <div class="barra-rank-valor">13</div>
+        </div></div><p class="subtitulo-bloque">Top 10 grupos con mas comentarios (de 76 grupos activos)</p><div class="barras"><div class="barra-rank-fila">
+            <div class="barra-rank-label">AustraliaPRO · Working Holiday Australia - YoMeAnimo!</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:100%"></div></div>
+            <div class="barra-rank-valor">8</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">AustraliaPRO · Partner Visa Australia - 300, 309/100, 820/801</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:100%"></div></div>
+            <div class="barra-rank-valor">8</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">AustraliaPRO · Colombianos en Sydney</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:88%"></div></div>
+            <div class="barra-rank-valor">7</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">AustraliaPRO · Colombianos y Latinos en Sydney</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:88%"></div></div>
+            <div class="barra-rank-valor">7</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Entrelingo · Colombianos en Sydney</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:62%"></div></div>
+            <div class="barra-rank-valor">5</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">AustraliaPRO · Colombianos en Brisbane 2.0</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:75%"></div></div>
+            <div class="barra-rank-valor">6</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">AustraliaPRO · Colombianas en Melbourne</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:75%"></div></div>
+            <div class="barra-rank-valor">6</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">AustraliaPRO · Latinos en Australia</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:62%"></div></div>
+            <div class="barra-rank-valor">5</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">AustraliaPRO · 189, 190 & 491 Visa Updates Australia</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:50%"></div></div>
+            <div class="barra-rank-valor">4</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">AustraliaPRO · Visa de Estudiante Australia (Subclass 500)</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:50%"></div></div>
+            <div class="barra-rank-valor">4</div>
+        </div></div><p class="nota-pie">Por linea: AustraliaPRO 106 · Entrelingo 34 · SkillsPRO 15 · JobPRO 8. AustraliaPRO (Rayos X) concentra el 65% de los comentarios del mes.</p>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">3</span>Miembros actuales de los grupos propios</div>
+        <p class="subtitulo-bloque">Facebook - 2.760 miembros en 4 grupos</p><div class="barras"><div class="barra-rank-fila">
+            <div class="barra-rank-label">Latino Networking in Australia</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:100%"></div></div>
+            <div class="barra-rank-valor">1.870</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Engineers Australia | Latino Support</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:43%"></div></div>
+            <div class="barra-rank-valor">811</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Australia Migracion sin Filtros</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:2%"></div></div>
+            <div class="barra-rank-valor">41</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Skills Assessment para Latinos</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:2%"></div></div>
+            <div class="barra-rank-valor">38</div>
+        </div></div><div class="tabla-wrap"><table class="tabla-datos">
+    <thead><tr><th>Grupo</th><th>Miembros (nov)</th><th>Miembros (oct)</th><th>Variacion</th></tr></thead>
+    <tbody><tr><td>Latino Networking in Australia</td><td class="col-total">1.870</td><td>1.844</td><td><span class="delta-pos">+26</span></td></tr><tr><td>Engineers Australia | Latino Support</td><td class="col-total">811</td><td>808</td><td><span class="delta-pos">+3</span></td></tr><tr><td>Australia Migracion sin Filtros</td><td class="col-total">41</td><td>36</td><td><span class="delta-pos">+5</span></td></tr><tr><td>Skills Assessment para Latinos</td><td class="col-total">38</td><td>37</td><td><span class="delta-pos">+1</span></td></tr></tbody>
+    </table></div><p class="subtitulo-bloque">WhatsApp - 3.357 miembros en 14 grupos</p><div class="barras"><div class="barra-rank-fila">
+            <div class="barra-rank-label">Latino Networking AU</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:97%"></div></div>
+            <div class="barra-rank-valor">794</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Webinar gratuito (antiguo)</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:100%"></div></div>
+            <div class="barra-rank-valor">822</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Webinar gratuito (nuevo)</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:33%"></div></div>
+            <div class="barra-rank-valor">268</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Profesionales en Queensland</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:41%"></div></div>
+            <div class="barra-rank-valor">339</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Engineers in Australia</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:16%"></div></div>
+            <div class="barra-rank-valor">134</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Migracion sin filtros</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:15%"></div></div>
+            <div class="barra-rank-valor">122</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Skills Assessment para latinos</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:14%"></div></div>
+            <div class="barra-rank-valor">113</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Profesionales en Victoria</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:20%"></div></div>
+            <div class="barra-rank-valor">163</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Profesionales en New South Wales</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:17%"></div></div>
+            <div class="barra-rank-valor">138</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Profesionales en Western Australia</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:19%"></div></div>
+            <div class="barra-rank-valor">158</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Profesionales en South Australia</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:13%"></div></div>
+            <div class="barra-rank-valor">110</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Profesionales en Tasmania</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:8%"></div></div>
+            <div class="barra-rank-valor">64</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Profesionales en Northern Territory</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:4%"></div></div>
+            <div class="barra-rank-valor">32</div>
+        </div><div class="barra-rank-fila">
+            <div class="barra-rank-label">Bootcamp de creencias limitantes</div>
+            <div class="barra-rank-pista"><div class="barra-rank-valor-barra" style="width:12%"></div></div>
+            <div class="barra-rank-valor">100</div>
+        </div></div><div class="tabla-wrap"><table class="tabla-datos">
+    <thead><tr><th>Grupo</th><th>Miembros (nov)</th><th>Miembros (oct)</th><th>Variacion</th></tr></thead>
+    <tbody><tr><td>Latino Networking AU</td><td class="col-total">794</td><td>803</td><td><span class="delta-neg">-9</span></td></tr><tr><td>Webinar gratuito (antiguo)</td><td class="col-total">822</td><td>853</td><td><span class="delta-neg">-31</span></td></tr><tr><td>Webinar gratuito (nuevo)</td><td class="col-total">268</td><td>141</td><td><span class="delta-pos">+127</span></td></tr><tr><td>Profesionales en Queensland</td><td class="col-total">339</td><td>343</td><td><span class="delta-neg">-4</span></td></tr><tr><td>Engineers in Australia</td><td class="col-total">134</td><td>126</td><td><span class="delta-pos">+8</span></td></tr><tr><td>Migracion sin filtros</td><td class="col-total">122</td><td>121</td><td><span class="delta-pos">+1</span></td></tr><tr><td>Skills Assessment para latinos</td><td class="col-total">113</td><td>106</td><td><span class="delta-pos">+7</span></td></tr><tr><td>Profesionales en Victoria</td><td class="col-total">163</td><td>166</td><td><span class="delta-neg">-3</span></td></tr><tr><td>Profesionales en New South Wales</td><td class="col-total">138</td><td>144</td><td><span class="delta-neg">-6</span></td></tr><tr><td>Profesionales en Western Australia</td><td class="col-total">158</td><td>159</td><td><span class="delta-neg">-1</span></td></tr><tr><td>Profesionales en South Australia</td><td class="col-total">110</td><td>119</td><td><span class="delta-neg">-9</span></td></tr><tr><td>Profesionales en Tasmania</td><td class="col-total">64</td><td>58</td><td><span class="delta-pos">+6</span></td></tr><tr><td>Profesionales en Northern Territory</td><td class="col-total">32</td><td>32</td><td><span class="delta-pos">+0</span></td></tr><tr><td>Bootcamp de creencias limitantes</td><td class="col-total">100</td><td>-</td><td><span class="pill pill-info">grupo nuevo</span></td></tr></tbody>
+    </table></div>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">4</span>Comparativo octubre vs noviembre</div>
+        <div class="tabla-wrap"><table class="tabla-datos">
+    <thead><tr><th>Metrica</th><th>Octubre</th><th>Noviembre</th></tr></thead>
+    <tbody><tr class="fila-total"><td>Miembros Facebook (4 grupos)</td><td class="col-total">2.725</td><td class="col-total">2.760</td></tr><tr class="fila-total"><td>Miembros WhatsApp (14 grupos)<div class="nota-inline">No incluye 'Bootcamp de creencias limitantes' (grupo nuevo de noviembre, no existia en octubre).</div></td><td class="col-total">3.171</td><td class="col-total">3.357</td></tr><tr><td>Acciones del Daily log (todas las lineas)<div class="nota-inline">No se recibio un Daily log de octubre en esta entrega; solo se compara lo que si tiene dato equivalente (miembros).</div></td><td class="col-total">sin dato</td><td class="col-total">1.457</td></tr><tr><td>Comentarios (grupos propios)</td><td class="col-total">sin dato</td><td class="col-total">164</td></tr></tbody></table></div><p class="nota-pie">En el panel de octubre, la columna Total de la matriz por UTM no muestra el digito de las unidades cuando el total del mes tiene 2 cifras (defecto del propio panel, no de este analisis). Los dos enlaces marcados con * solo tienen confirmada la decena; se reporta el rango en vez de una cifra exacta inventada.</p>
+    </div><div class="bloque">
+        <div class="bloque-titulo"><span class="chip-num">5</span>Webinar diciembre Mafe - estrategia de contenido</div>
+        <p>Se estan compartiendo distintos copys, con el link directo de inscripcion o con el test, en tematica de ano nuevo: empieza de cero pero en lo personal, se una nueva o nuevo tu en 2027, se esa persona que viniste a ser y empieza con todo el 2027 - el gancho de ano nuevo funciona porque la gente quiere empezar de cero y cumplir su checklist. Ademas de las publicaciones, se recomienda el webinar en comentarios a personas con dudas de que hacer en Australia (seguir estudiando, trabajos informales como cleaner o Uber) y a quienes estan llegando al pais.</p>
+    </div><div class="nota nota-analisis"><div class="nota-label">Analisis</div><p>El equipo registro 1.457 acciones en noviembre: 648 de SkillsPRO, 506 de AustraliaPRO, 267 de Entrelingo y 32 de JobPRO. De los 164 comentarios, el 12 y el 10 de noviembre fueron los dias con mas actividad (23 y 21), y Rayos X Migratorio (AustraliaPRO) domina los grupos de visas y de ciudades colombianas en Australia. En miembros, 'Webinar gratuito (nuevo)' casi se duplico (de 141 a 268) y nacio el grupo 'Bootcamp de creencias limitantes' con 100 miembros; la mayoria de los grupos de 'Profesionales en...' bajo levemente.</p></div><div class="nota nota-estrategia"><div class="nota-label">Estrategia</div><p>En cada grupo, compartir info de valor: recursos gratuitos (listados de puntos o profesiones, GPTs, etc.) y contenido interactivo (encuestas, reacciones, temas de conversion) para que la comunidad hable entre si.</p></div><div class="nota nota-solucion"><div class="nota-label">Solucion</div><p>Publicar en cada grupo al menos un recurso gratuito (listado de puntos/profesiones, GPT) y una pieza interactiva (encuesta o pregunta abierta) por semana durante diciembre, priorizando los grupos de Rayos X donde se concentra el 65% de los comentarios.</p></div>
+    </section></main>
+<script>
+function mostrarPanel(id){
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('activo');});
+  document.querySelectorAll('.tab-btn').forEach(function(btnEl){btnEl.classList.remove('activo');});
+  document.getElementById('panel-' + id).classList.add('activo');
+  document.getElementById('tab-' + id).classList.add('activo');
+}
+</script>
+</body>
+</html>
